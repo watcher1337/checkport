@@ -48,23 +48,6 @@ jobs:
             filename: checkport-linux-arm64
             binary: dist/checkport
 
-          # =========================
-          # macOS (Intel x64)
-          # NOTE: macos-14 is arm64. Intel requires macos-13 (or a -large Intel runner).
-          # =========================
-          - os: macos-13
-            arch: x64
-            filename: checkport-macos-x64
-            binary: dist/checkport
-
-          # =========================
-          # macOS ARM64 - NATIVE ARM RUNNER
-          # =========================
-          - os: macos-14
-            arch: arm64
-            filename: checkport-macos-arm64
-            binary: dist/checkport
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
