@@ -41,7 +41,7 @@ jobs:
             binary: dist/checkport
 
           # =========================
-          # Linux ARM64 - NATIVE ARM RUNNER!
+          # Linux ARM64 - NATIVE ARM RUNNER
           # =========================
           - os: ubuntu-24.04-arm
             arch: arm64
@@ -49,27 +49,28 @@ jobs:
             binary: dist/checkport
 
           # =========================
-          # macOS (Intel)
+          # macOS (Intel x64)
+          # NOTE: macos-14 is arm64. Intel requires macos-13 (or a -large Intel runner).
           # =========================
-          - os: macos-14
+          - os: macos-13
             arch: x64
             filename: checkport-macos-x64
             binary: dist/checkport
 
           # =========================
-          # macOS ARM64 - NATIVE ARM RUNNER!
+          # macOS ARM64 - NATIVE ARM RUNNER
           # =========================
-          - os: macos-15
+          - os: macos-14
             arch: arm64
             filename: checkport-macos-arm64
             binary: dist/checkport
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.13"
           architecture: ${{ matrix.arch }}
@@ -96,7 +97,6 @@ jobs:
       - name: Rename artifact
         shell: bash
         run: |
-          # Rename the binary to the architecture-specific name
           if [ -f "dist/checkport.exe" ]; then
             mv dist/checkport.exe "dist/${{ matrix.filename }}"
           elif [ -f "dist/checkport" ]; then
@@ -104,7 +104,7 @@ jobs:
           fi
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: ${{ matrix.filename }}
           path: dist/${{ matrix.filename }}
@@ -119,7 +119,7 @@ jobs:
 
     steps:
       - name: Download all executables
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           path: artifacts
           merge-multiple: true
@@ -162,19 +162,18 @@ jobs:
     name: Publish to PyPI
     needs: build
     runs-on: ubuntu-latest
-    # Works for both push AND manual triggers
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-    environment: pypi  # MUST match what you set in PyPI
+    environment: pypi
     permissions:
       contents: read
       id-token: write  # Required for OIDC
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.13"
 
@@ -188,4 +187,3 @@ jobs:
 
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
-        # No API token needed - uses OIDC automatically!
